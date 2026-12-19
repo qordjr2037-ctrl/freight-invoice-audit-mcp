@@ -3,10 +3,10 @@
 [![Live Web Tool](https://img.shields.io/badge/Live%20Web%20Auditor-GitHub%20Pages-0b6efd)](https://qordjr2037-ctrl.github.io/freight-invoice-audit-mcp/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Offline **FTL & LTL freight invoice audit, accessorial overcharge checker, and duplicate PRO/BOL bill detector** — available as both a **Model Context Protocol (MCP) server** (`.mcpb` one-click bundle + stdio + Docker) and a **free browser-based freight audit tool**.
+Free **FTL & LTL freight invoice auditor, detention/accessorial overcharge calculator, and duplicate PRO/BOL bill detector** (**Cass / Trax / nVision Global alternative**) — available as a **free browser-based freight audit tool** and a zero-dependency **Model Context Protocol (MCP) server** (`.mcpb` one-click bundle + stdio).
 
-> **Try the free interactive web auditor (no signup, 100% client-side):**
-> https://qordjr2037-ctrl.github.io/freight-invoice-audit-mcp/
+> **Run a free 5-second freight invoice audit in your browser (no signup, 100% client-side):**
+> **[Open Free Freight Invoice & Accessorial Auditor →](https://qordjr2037-ctrl.github.io/freight-invoice-audit-mcp/?utm_source=gh-readme&utm_medium=freight-invoice-audit-mcp)** · Includes 1-click 5-second automated audit report delivery.
 
 ## What It Catches
 
