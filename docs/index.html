@@ -153,6 +153,7 @@ function runAudit(isUser){
   disputeOut.textContent = over>0
     ? `Subject: Freight Invoice Short-Pay Notice — ${pro.value}\n\nHello ${carrier.value} Billing,\n\nWe audited ${pro.value} (billed $${total.toFixed(2)}) and approved $${pay.toFixed(2)}, short-paying $${over.toFixed(2)}:\n`+flags.map((f,i)=>`${i+1}. ${f}`).join('\n')+`\n\nPlease provide supporting documentation or a revised invoice within 5 business days.`
     : `Approved payable: $${pay.toFixed(2)} for ${pro.value}.`;
+  try{const _inv=document.querySelector('textarea[name="invoices"]');if(_inv)_inv.value=`PRO ${pro.value} (${carrier.value}, ${mode.value}) Billed LH $${billedLh.value} vs Contract $${contractLh.value}, Fuel $${billedFuel.value} (Cap ${fscCap.value}%), Acc: ${accLines.value.replace(/\n/g,"; ")}`.slice(0,1800);}catch(_e){}
 }
 function copyShareLink(){
   ping('share');
