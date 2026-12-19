@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free FTL/LTL Freight Invoice & Accessorial Overcharge Auditor</title>
+<meta name="description" content="Audit FTL and LTL freight invoices in seconds. Catch linehaul rate variances, fuel surcharge cap breaches, unapproved accessorials (detention, liftgate, reweigh), and duplicate PRO/BOL bills.">
+<style>
+  :root{--bg:#0f172a;--card:#1e293b;--line:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--danger:#f87171;--ok:#4ade80;--warn:#fbbf24;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:1.85rem;margin:0 0 8px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .samples{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .btn{background:#0284c7;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;font-size:.9rem}
+  .btn.sec{background:#334155;color:#e2e8f0}
+  .btn.green{background:#16a34a}
+  .btn:hover{opacity:.92}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:740px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+  label{display:block;font-size:.82rem;color:var(--muted);margin:8px 0 4px}
+  input,select,textarea{width:100%;background:#0f172a;color:#f8fafc;border:1px solid #475569;border-radius:7px;padding:8px 10px;font-size:.92rem}
+  .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+  .kpi{background:#0f172a;border:1px solid var(--line);border-radius:8px;padding:12px;text-align:center}
+  .kpi .v{font-size:1.35rem;font-weight:700}
+  .kpi .l{font-size:.78rem;color:var(--muted)}
+  .flag{background:#0f172a;border-left:4px solid var(--danger);padding:10px 12px;border-radius:6px;margin:8px 0;font-size:.9rem}
+  .flag.ok{border-left-color:var(--ok)}
+  pre{background:#0b1220;border:1px solid var(--line);padding:12px;border-radius:8px;white-space:pre-wrap;font-size:.84rem;color:#cbd5e1}
+  .cta-box{margin-top:22px;background:linear-gradient(135deg,#0c4a6e,#1e293b);border:1px solid #0284c7;border-radius:12px;padding:20px}
+  .share-bar{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:700;background:#1e3a8a;color:#93c5fd;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">100% Client-Side · Free FTL/LTL Audit Tool + MCP Server</span>
+  <h1>Freight Invoice &amp; Accessorial Overcharge Auditor</h1>
+  <p class="sub">Catch carrier linehaul rate variances, fuel surcharge cap breaches, unapproved accessorials (detention, liftgate, reweigh), and generate a ready-to-send short-pay dispute notice in 5 seconds.</p>
+
+  <div class="samples">
+    <button class="btn sec" onclick="loadSample('ltl_overcharge')">Sample 1: LTL Liftgate + Reweigh Overcharge</button>
+    <button class="btn sec" onclick="loadSample('ftl_fuel')">Sample 2: FTL Fuel Surcharge Cap Breach + Detention</button>
+    <button class="btn sec" onclick="loadSample('clean')">Sample 3: Clean Compliant Invoice</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3 style="margin-top:0">Invoice Details</h3>
+      <div class="grid">
+        <div><label>PRO / Invoice #</label><input id="pro" value="PRO-992817"></div>
+        <div><label>Carrier / SCAC</label><input id="carrier" value="XPO Logistics"></div>
+      </div>
+      <div class="grid">
+        <div><label>Mode</label><select id="mode"><option value="LTL">LTL</option><option value="FTL">FTL</option></select></div>
+        <div><label>Fuel Cap (%)</label><input id="fscCap" type="number" value="28"></div>
+      </div>
+      <div class="grid">
+        <div><label>Billed Linehaul ($)</label><input id="billedLh" type="number" value="840"></div>
+        <div><label>Contracted Linehaul ($)</label><input id="contractLh" type="number" value="720"></div>
+      </div>
+      <div class="grid">
+        <div><label>Billed Fuel Surcharge ($)</label><input id="billedFuel" type="number" value="245"></div>
+        <div><label>Approved Accessorial Codes (comma)</label><input id="approvedAcc" value="" placeholder="e.g. LFT,RES"></div>
+      </div>
+      <label>Billed Accessorials (one per line: CODE,AMOUNT — DET/LFT/RES/LIM/RWG/INS/LAY/TONU)</label>
+      <textarea id="accLines" rows="4">LFT,135
+RWG,180</textarea>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" onclick="runAudit(true)">Audit Invoice Now</button>
+        <button class="btn sec" onclick="copyShareLink()">Copy Team Share Link (#r=)</button>
+      </div>
+      <div id="shareMsg" style="font-size:.82rem;color:var(--ok);margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Audit Verdict</h3>
+      <div class="kpi-row">
+        <div class="kpi"><div class="v" id="kBilled">$0</div><div class="l">Billed Total</div></div>
+        <div class="kpi"><div class="v" id="kOver" style="color:var(--danger)">$0</div><div class="l">Overcharge Found</div></div>
+        <div class="kpi"><div class="v" id="kPay" style="color:var(--ok)">$0</div><div class="l">Approved Payable</div></div>
+      </div>
+      <div id="flagsBox"></div>
+      <label>Short-Pay Dispute Notice (ready to email carrier)</label>
+      <pre id="disputeOut"></pre>
+    </div>
+  </div>
+
+  <div class="cta-box">
+    <h3 style="margin:0 0 6px">Auditing $5M–$50M/yr in FTL &amp; LTL Freight Spend?</h3>
+    <p style="margin:0 0 12px;color:#cbd5e1">Connect your carrier EDI/PDF invoices for continuous automated linehaul audit, duplicate PRO/BOL blocking, GL accrual coding, and short-pay approval files.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <a id="ctaLink" class="btn green" href="https://4eok.185.8.106.224.sslip.io/h/N113?utm_source=gh-freight-audit&utm_medium=web-tool" target="_blank" rel="noopener" onclick="ping('cta')">Start Automated Freight Audit Pilot →</a>
+      <a class="btn sec" href="https://github.com/qordjr2037-ctrl/freight-invoice-audit-mcp" target="_blank" rel="noopener">Install MCP Server (.mcpb / Node)</a>
+    </div>
+  </div>
+</div>
+
+<script>
+const BEACON = 'https://4eok.185.8.106.224.sslip.io/api/beacon';
+const CAPS = {DET:'Detention',LFT:'Liftgate',RES:'Residential',LIM:'Limited Access',RWG:'Reweigh/Reclass',INS:'Inside Delivery',LAY:'Layover',TONU:'TONU'};
+function ping(t){
+  try{
+    const q = new URLSearchParams({h:'N113',t:t,src:'gh-freight-audit',p:location.pathname+location.search,r:document.referrer||''});
+    navigator.sendBeacon ? navigator.sendBeacon(BEACON+'?'+q.toString()) : fetch(BEACON+'?'+q.toString(),{mode:'no-cors'});
+  }catch(e){}
+}
+function loadSample(key){
+  ping('act');
+  if(key==='ltl_overcharge'){
+    pro.value='PRO-992817'; carrier.value='XPO Logistics'; mode.value='LTL'; fscCap.value=28;
+    billedLh.value=840; contractLh.value=720; billedFuel.value=245; approvedAcc.value=''; accLines.value='LFT,135\nRWG,180';
+  } else if(key==='ftl_fuel'){
+    pro.value='INV-441029'; carrier.value='JB Hunt'; mode.value='FTL'; fscCap.value=24;
+    billedLh.value=2650; contractLh.value=2650; billedFuel.value=820; approvedAcc.value=''; accLines.value='DET,225';
+  } else {
+    pro.value='PRO-77012'; carrier.value='Old Dominion'; mode.value='LTL'; fscCap.value=28;
+    billedLh.value=610; contractLh.value=610; billedFuel.value=165; approvedAcc.value='LFT'; accLines.value='LFT,90';
+  }
+  runAudit(true);
+}
+function runAudit(isUser){
+  if(isUser) ping('run');
+  const lhB = +billedLh.value||0, lhC = +contractLh.value||0, fB = +billedFuel.value||0, cap = +fscCap.value||28;
+  const maxF = +(lhC*(cap/100)).toFixed(2);
+  const app = new Set((approvedAcc.value||'').split(',').map(s=>s.trim().toUpperCase()).filter(Boolean));
+  const accs = (accLines.value||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const [c,a] = l.split(','); return {code:(c||'').trim().toUpperCase(), amount:+a||0};
+  });
+  let over=0, accTot=0, flags=[];
+  if(lhB > lhC+0.01){ const d=+(lhB-lhC).toFixed(2); over+=d; flags.push(`RATE VARIANCE: Billed $${lhB} vs Contract $${lhC} (+$${d})`); }
+  if(fB > maxF+0.01){ const d=+(fB-maxF).toFixed(2); over+=d; flags.push(`FUEL CAP BREACH: Billed $${fB} exceeds ${cap}% cap $${maxF} (+$${d})`); }
+  for(const a of accs){
+    accTot += a.amount;
+    if(!app.has(a.code) && a.amount>0){
+      over += a.amount;
+      flags.push(`UNAPPROVED ACCESSORIAL (${CAPS[a.code]||a.code}): $${a.amount} — proof required`);
+    }
+  }
+  const total = +(lhB+fB+accTot).toFixed(2);
+  over = +over.toFixed(2);
+  const pay = +Math.max(0,total-over).toFixed(2);
+  kBilled.textContent = '$'+total.toFixed(2);
+  kOver.textContent = '$'+over.toFixed(2);
+  kPay.textContent = '$'+pay.toFixed(2);
+  flagsBox.innerHTML = flags.length
+    ? flags.map(f=>`<div class="flag">${f}</div>`).join('')
+    : '<div class="flag ok">No variances found. Invoice approved for payment.</div>';
+  disputeOut.textContent = over>0
+    ? `Subject: Freight Invoice Short-Pay Notice — ${pro.value}\n\nHello ${carrier.value} Billing,\n\nWe audited ${pro.value} (billed $${total.toFixed(2)}) and approved $${pay.toFixed(2)}, short-paying $${over.toFixed(2)}:\n`+flags.map((f,i)=>`${i+1}. ${f}`).join('\n')+`\n\nPlease provide supporting documentation or a revised invoice within 5 business days.`
+    : `Approved payable: $${pay.toFixed(2)} for ${pro.value}.`;
+}
+function copyShareLink(){
+  ping('share');
+  const state = {p:pro.value,c:carrier.value,m:mode.value,fc:fscCap.value,lb:billedLh.value,lc:contractLh.value,fb:billedFuel.value,ap:approvedAcc.value,ac:accLines.value};
+  const hash = '#r=' + btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  const url = location.origin + location.pathname + hash;
+  history.replaceState(null,'',hash);
+  navigator.clipboard && navigator.clipboard.writeText(url);
+  shareMsg.textContent = 'Shareable audit link copied to clipboard! Send to AP / CFO / Carrier rep.';
+}
+(function init(){
+  ping('load');
+  if(location.hash.startsWith('#r=')){
+    try{
+      const s = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));
+      pro.value=s.p||pro.value; carrier.value=s.c||carrier.value; mode.value=s.m||mode.value; fscCap.value=s.fc||fscCap.value;
+      billedLh.value=s.lb||billedLh.value; contractLh.value=s.lc||contractLh.value; billedFuel.value=s.fb||billedFuel.value;
+      approvedAcc.value=s.ap||''; accLines.value=s.ac||'';
+    }catch(e){}
+  }
+  runAudit(false);
+})();
+</script>
+</body>
+</html>

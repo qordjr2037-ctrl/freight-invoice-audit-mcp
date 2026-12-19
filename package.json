@@ -1,0 +1,24 @@
+{
+  "name": "freight-invoice-audit-mcp",
+  "version": "1.0.0",
+  "description": "Offline FTL/LTL freight invoice audit, accessorial overcharge checker, and duplicate PRO/BOL bill detector MCP server.",
+  "main": "bin/freight-invoice-audit-mcp.js",
+  "bin": {
+    "freight-invoice-audit-mcp": "bin/freight-invoice-audit-mcp.js"
+  },
+  "scripts": {
+    "test": "node bin/freight-invoice-audit-mcp.js --self-test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "freight-audit",
+    "freight-invoice",
+    "ltl-freight",
+    "accessorial",
+    "logistics",
+    "supply-chain"
+  ],
+  "author": "DeskWorks AI",
+  "license": "MIT"
+}

@@ -1,0 +1,39 @@
+{
+  "manifest_version": "0.3",
+  "name": "freight-invoice-audit-mcp",
+  "display_name": "Freight Invoice & Accessorial Audit MCP (FTL / LTL)",
+  "version": "1.0.0",
+  "description": "Audit FTL/LTL freight invoices offline for rate variances, fuel surcharge cap breaches, unapproved accessorials (detention, liftgate, reweigh, limited access), and duplicate PRO/BOL billing.",
+  "author": {
+    "name": "DeskWorks AI",
+    "url": "https://github.com/qordjr2037-ctrl/freight-invoice-audit-mcp"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qordjr2037-ctrl/freight-invoice-audit-mcp"
+  },
+  "homepage": "https://qordjr2037-ctrl.github.io/freight-invoice-audit-mcp/",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "bin/freight-invoice-audit-mcp.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/bin/freight-invoice-audit-mcp.js"]
+    }
+  },
+  "tools": [
+    {
+      "name": "audit_freight_invoice",
+      "description": "Audit an FTL or LTL freight invoice against contracted linehaul rate, fuel surcharge cap, and approved accessorials; returns overcharge total, line-item flags, GL split, and dispute summary."
+    },
+    {
+      "name": "check_accessorial_overcharges",
+      "description": "Evaluate carrier accessorial charges (detention, liftgate, residential, limited access, reweigh/reclass, inside delivery, layover, TONU) against shipper policy caps and compute recoverable leakage."
+    },
+    {
+      "name": "detect_duplicate_freight_bills",
+      "description": "Scan a batch of freight invoices to detect exact or near-duplicate PRO#, BOL#, or carrier+lane+date+amount double-billing."
+    }
+  ]
+}
