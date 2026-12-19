@@ -99,12 +99,14 @@ RWG,180</textarea>
 </div>
 
 <script>
-const BEACON = 'https://4eok.185.8.106.224.sslip.io/api/beacon';
+const BEACON = 'https://4eok.185.8.106.224.sslip.io/api/b';
 const CAPS = {DET:'Detention',LFT:'Liftgate',RES:'Residential',LIM:'Limited Access',RWG:'Reweigh/Reclass',INS:'Inside Delivery',LAY:'Layover',TONU:'TONU'};
+const _t0 = Date.now(); let _act = 0;
 function ping(t){
   try{
-    const q = new URLSearchParams({h:'N113',t:t,src:'gh-freight-audit',p:location.pathname+location.search,r:document.referrer||''});
-    navigator.sendBeacon ? navigator.sendBeacon(BEACON+'?'+q.toString()) : fetch(BEACON+'?'+q.toString(),{mode:'no-cors'});
+    if(t==='act'||t==='run'||t==='share'||t==='cta') _act++;
+    const payload = JSON.stringify({p:'gh:'+location.pathname,e:t,d:Date.now()-_t0,a:_act,r:(document.referrer+(location.search?' '+location.search:'')).slice(0,200)});
+    navigator.sendBeacon ? navigator.sendBeacon(BEACON, payload) : fetch(BEACON,{method:'POST',body:payload,mode:'no-cors'});
   }catch(e){}
 }
 function loadSample(key){
